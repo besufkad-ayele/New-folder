@@ -1,61 +1,185 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="300" alt="Laravel Logo"></a></p>
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+# Project README
 
-## About Laravel
+This repository contains a small Laravel application. The README below will help you set up the project locally on Windows (PowerShell examples included), explain common commands, and list useful tools for development and debugging.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Quick summary
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Framework: Laravel
+- PHP: 8.4.12 (project tested with PHP 8+)
+- Laravel: 12.x
+- Database: SQLite by default (database/database.sqlite) — MySQL also supported
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Prerequisites
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Install the following on your machine before you begin:
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- PHP (8.0+ recommended; this project uses PHP 8.4.12 in development)
+- Composer (dependency manager for PHP)
+- Node.js and npm (for frontend build with Vite)
+- Git (optional, for cloning)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Useful developer tools:
 
-## Laravel Sponsors
+- DB Browser for SQLite (if using SQLite)
+- MySQL / MariaDB (if you prefer MySQL)
+- Postman or HTTP client (for testing requests)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## Setup (Windows / PowerShell)
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+1. Clone the repo (if not already local):
+
+```powershell
+git clone <repo-url> .
+```
+
+2. Install PHP dependencies with Composer:
+
+```powershell
+composer install
+```
+
+3. Copy the environment file and generate an application key:
+
+```powershell
+copy .env.example .env
+php artisan key:generate
+```
+
+4. Prepare the database.
+
+Option A — SQLite (recommended for quick local setup):
+
+```powershell
+# create sqlite file
+npm --version > $null # (no-op to ensure PowerShell behaves; optional)
+New-Item -Path database -Name "database.sqlite" -ItemType File -Force
+
+# then in .env set
+# DB_CONNECTION=sqlite
+# DB_DATABASE="${PWD}\database\database.sqlite"
+```
+
+Option B — MySQL
+
+Set your DB values in `.env`:
+
+```
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=your_database
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
+```
+
+If you use MySQL, ensure the database exists and the server is running.
+
+5. Run migrations and seeders (if present):
+
+```powershell
+php artisan migrate --seed
+```
+
+6. Install frontend dependencies and build assets:
+
+```powershell
+npm install
+npm run dev   # or `npm run build` for production
+```
+
+7. Serve the application locally:
+
+```powershell
+php artisan serve --host=127.0.0.1 --port=8000
+
+# Open in browser:
+# http://127.0.0.1:8000
+```
+
+---
+
+## Common artisan & git commands
+
+- Run tests:
+
+```powershell
+php artisan test
+# or
+vendor\bin\phpunit
+```
+
+- View routes:
+
+```powershell
+php artisan route:list
+```
+
+- Clear caches (useful when debugging environment changes):
+
+```powershell
+php artisan config:clear
+php artisan cache:clear
+php artisan route:clear
+php artisan view:clear
+```
+
+---
+
+## Troubleshooting
+
+- Database connection refused: Ensure your DB server is running and `.env` settings are correct. For quick testing use SQLite as shown above.
+- Route not found in Blade forms: Ensure the route name exists in `routes/web.php` (use `php artisan route:list`).
+- Eloquent relationship errors (e.g., undefined method): Make sure relationship methods on models are `public` and return the correct relation (hasMany, belongsTo, etc.).
+- Session or permissions problems: check `storage/logs/laravel.log` for detailed stack traces.
+
+---
+
+## Useful links
+
+- Laravel docs: https://laravel.com/docs
+- Vite + Laravel: https://laravel.com/docs/vite
+- Composer: https://getcomposer.org/
+- Node.js: https://nodejs.org/
+- DB Browser for SQLite: https://sqlitebrowser.org/
+
+---
+
+## Project structure (high level)
+
+- `app/` — application source (models, controllers, providers)
+- `resources/views/` — Blade templates
+- `routes/web.php` — web routes
+- `database/` — sqlite file, migrations, seeders
+- `public/` — web public entry
+
+---
 
 ## Contributing
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+If you plan to change or extend this project:
 
-## Code of Conduct
+1. Create a feature branch.
+2. Run the test suite and ensure everything passes.
+3. Submit a PR describing the change.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+---
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project follows the repository license (see repository root). If this is a Laravel skeleton the framework itself is licensed under MIT.
+
+---
+
+If you want, I can also:
+
+- add a `Makefile` or PowerShell script (`scripts/setup.ps1`) to automate setup steps,
+- add a short CONTRIBUTING.md with local workflow,
+- or wire-up a `.env.example` with default development values.
+
+Tell me which of those you'd like and I'll add it.
